@@ -63,6 +63,11 @@ const LEVELS = [
 // Rows of each random level, from level 4 to level 10.
 const RANDOM_LEVEL_ROWS = [5, 5, 6, 6, 7, 7, 8];
 
+const SOUNDS = {
+  bounce: new Audio('assets/sounds/ball-bounce.mp3'),
+  break: new Audio('assets/sounds/break-sound.mp3'),
+};
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
@@ -97,6 +102,12 @@ function buildRandomLayout(rowCount) {
 function getLayout(levelIndex) {
   if (levelIndex < LEVELS.length) return LEVELS[levelIndex];
   return buildRandomLayout(RANDOM_LEVEL_ROWS[levelIndex - LEVELS.length]);
+}
+
+// Plays a copy, so sounds that are still playing are not cut off.
+function playSound(name) {
+  // Sound is an extra: a missing or blocked file must not stop the game.
+  SOUNDS[name].cloneNode().play().catch(() => {});
 }
 
 function buildBlocks(levelIndex) {
@@ -145,6 +156,7 @@ function sendBallUp(angle) {
 function launchBall() {
   sendBallUp(Math.random() < 0.5 ? -LAUNCH_ANGLE : LAUNCH_ANGLE);
   state.phase = 'playing';
+  playSound('bounce');
 }
 
 function isGameFinished() {
@@ -203,6 +215,8 @@ function handleClick(event) {
 function bounceOffWalls() {
   const { ball } = state;
   const maxX = canvas.width - ball.w;
+  // Checked once for all walls, so a corner hit plays a single sound.
+  if (ball.x < 0 || ball.x > maxX || ball.y < 0) playSound('bounce');
   if (ball.x < 0) {
     ball.x = 0;
     ball.vx = Math.abs(ball.vx);
@@ -231,6 +245,7 @@ function bounceOffPaddle() {
   const hit = Math.max(-1, Math.min(1, (ballCenter - paddleCenter) / (paddle.w / 2)));
   ball.y = paddle.y - ball.h;
   sendBallUp(hit * MAX_BOUNCE_ANGLE);
+  playSound('bounce');
 }
 
 // How long ago, in seconds, the ball crossed the face of the block it was moving
@@ -268,6 +283,8 @@ function bounceOffBlocks() {
   blocks.splice(blocks.indexOf(hitBlock), 1);
   state.explosions.push({ ...hitBlock, elapsed: 0 });
   state.score += BLOCK_POINTS;
+  playSound('bounce');
+  playSound('break');
 }
 
 // Finished explosions are removed here so draw never asks for a frame past the last one.

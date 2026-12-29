@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A browser-playable Arkanoid (Breakout) clone in plain HTML, CSS and JavaScript with **zero dependencies**. The README (in Spanish) states this as the project goal.
 
-The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three lives, a score, and victory and game over screens. `specs/02-block-explosions.md` adds an explosion animation when a block breaks. `specs/04-ten-levels.md` extends the game from three to ten levels and adds a level select screen; where it differs from SPEC 01, it wins. Sounds, pause, saved scores and touch controls are not implemented.
+The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three lives, a score, and victory and game over screens. `specs/02-block-explosions.md` adds an explosion animation when a block breaks. `specs/04-ten-levels.md` extends the game from three to ten levels and adds a level select screen; where it differs from SPEC 01, it wins. `specs/03-game-sounds.md` adds bounce and break sounds. Pause, saved scores and touch controls are not implemented.
 
 ## Commands
 
@@ -31,6 +31,8 @@ There is no build, lint or test tooling, and no `package.json`. To play, open `i
 - At most one block breaks per frame. Two in the same frame would flip the velocity twice and cancel the bounce.
 - A broken block leaves `state.blocks` at once and a copy goes to `state.explosions`, which is only visual: it never affects collisions or score. Explosions advance in every phase, and `elapsed` is in milliseconds, unlike `dt`.
 - `clearing` starts when the last block of a level breaks. The ball is frozen, the paddle still moves, and `completeLevel` runs once `state.explosions` is empty.
+- `playSound(name)` is the only function that plays audio. `name` is a key of `SOUNDS`. It plays a copy of the element so sounds can overlap, and it ignores playback errors so a missing file cannot stop the game.
+- `bounce` plays on the launch and when the ball hits a wall, the paddle or a block. A corner hit on two walls plays it once. `break` plays together with `bounce` when a block breaks. Nothing else makes a sound.
 - `LEVELS` holds the layouts of levels 1 to 3 as text, 10 columns per row. Letters map to colors in `BLOCK_COLORS` and `.` is an empty cell.
 - `LEVEL_COUNT` is the number of levels, not `LEVELS.length`. Levels 4 to 10 get a new random layout each time they start: rows picked from `LEVELS` without repeating, each with one random color. `RANDOM_LEVEL_ROWS` sets how many rows. Editing `LEVELS` therefore also changes the random levels.
 
@@ -55,5 +57,5 @@ Color keys do not all match what is on the sheet:
 
 ## Other assets
 
-- `assets/sounds/ball-bounce.mp3` and `assets/sounds/break-sound.mp3` are not referenced by any code yet.
+- `assets/sounds/ball-bounce.mp3` and `assets/sounds/break-sound.mp3` are loaded by `SOUNDS` in `game.js`. The paths are relative to `index.html`.
 - The spritesheet image carries the notice "Made by Petraheim - Credits Appreciated".
