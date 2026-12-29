@@ -55,13 +55,14 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
 const state = {
-  phase: 'ready', // 'ready' | 'playing' | 'won' | 'gameover'
+  phase: 'ready', // 'ready' | 'playing' | 'clearing' | 'won' | 'gameover'
   levelIndex: 0,
   score: 0,
   lives: INITIAL_LIVES,
   paddle: { x: 319, y: 560, w: 162, h: 14 },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
   blocks: buildBlocks(0), // { x, y, w, h, color }
+  explosions: [], // { x, y, w, h, color, elapsed }, elapsed in ms
 };
 
 function buildBlocks(levelIndex) {
@@ -192,12 +193,22 @@ function bounceOffBlocks() {
     ball.vy = -ball.vy;
   }
   blocks.splice(blocks.indexOf(hitBlock), 1);
+  state.explosions.push({ ...hitBlock, elapsed: 0 });
   state.score += BLOCK_POINTS;
+}
+
+// Finished explosions are removed here so draw never asks for a frame past the last one.
+function updateExplosions(dt) {
+  for (const explosion of state.explosions) {
+    explosion.elapsed += dt * 1000; // dt is in seconds, elapsed in milliseconds
+  }
+  state.explosions = state.explosions.filter(({ elapsed }) => elapsed < EXPLOSION_DURATION);
 }
 
 function startLevel(levelIndex) {
   state.levelIndex = levelIndex;
   state.blocks = buildBlocks(levelIndex);
+  state.explosions = [];
   state.phase = 'ready';
 }
 
@@ -221,7 +232,7 @@ function updateBall(dt) {
   bounceOffWalls();
   bounceOffBlocks();
   if (state.blocks.length === 0) {
-    completeLevel();
+    state.phase = 'clearing';
     return;
   }
   bounceOffPaddle();
@@ -230,6 +241,10 @@ function updateBall(dt) {
 }
 
 function update(dt) {
+  updateExplosions(dt);
+  // The level ends only after the explosion of its last block has been seen.
+  if (state.phase === 'clearing' && state.explosions.length === 0) completeLevel();
+
   const direction = Number(keys.ArrowRight) - Number(keys.ArrowLeft);
   movePaddleTo(state.paddle.x + direction * PADDLE_SPEED * dt);
 
@@ -275,12 +290,21 @@ function drawFinalScreen() {
   ctx.fillText('Press Enter or click to play again', centerX, centerY + 50);
 }
 
+function drawExplosions() {
+  for (const { x, y, w, h, color, elapsed } of state.explosions) {
+    const frames = EXPLOSION_FRAMES[color];
+    const frameIndex = Math.floor(elapsed / (EXPLOSION_DURATION / frames.length));
+    drawFrame(ctx, frames[frameIndex], x, y, w, h);
+  }
+}
+
 function draw() {
   const { paddle, ball, blocks } = state;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (const block of blocks) {
     drawSprite(ctx, `block_${block.color}`, block.x, block.y, block.w, block.h);
   }
+  drawExplosions();
   drawSprite(ctx, 'paddle', paddle.x, paddle.y, paddle.w, paddle.h);
   drawSprite(ctx, 'ball', ball.x, ball.y, ball.w, ball.h);
   drawHud();
