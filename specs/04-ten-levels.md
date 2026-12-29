@@ -1,6 +1,6 @@
 # SPEC 04 — Ten levels and level select
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-29
 > **Objective:** Extend the game to ten levels, with levels 4 to 10 randomized from the existing layouts, and let the player choose the starting level.

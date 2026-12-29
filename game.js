@@ -157,6 +157,12 @@ function startNewGame(levelIndex) {
   startLevel(levelIndex);
 }
 
+// Highlights the level where the game ended, so the player can retry it at once.
+function openLevelSelect() {
+  state.selectedIndex = state.levelIndex;
+  state.phase = 'select';
+}
+
 function getSelectCell(levelIndex) {
   const step = SELECT_CELL_SIZE + SELECT_CELL_GAP;
   return {
@@ -188,7 +194,7 @@ function handleClick(event) {
     const levelIndex = findSelectCell(event.offsetX, event.offsetY);
     if (levelIndex !== -1) startNewGame(levelIndex);
   } else if (isGameFinished()) {
-    startNewGame(0);
+    openLevelSelect();
   } else if (state.phase === 'ready') {
     launchBall();
   }
@@ -354,7 +360,7 @@ function drawFinalScreen() {
   ctx.font = '28px sans-serif';
   ctx.fillText(`Final score: ${state.score}`, centerX, centerY);
   ctx.font = '20px sans-serif';
-  ctx.fillText('Press Enter or click to play again', centerX, centerY + 50);
+  ctx.fillText('Press Enter or click to choose a level', centerX, centerY + 50);
 }
 
 function drawSelectScreen() {
@@ -428,7 +434,7 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     if (event.repeat) return;
     if (state.phase === 'select') startNewGame(state.selectedIndex);
-    else if (isGameFinished()) startNewGame(0);
+    else if (isGameFinished()) openLevelSelect();
     return;
   }
   if (state.phase === 'select' && event.key in SELECT_MOVES) {
