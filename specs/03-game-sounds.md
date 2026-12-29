@@ -1,6 +1,6 @@
 # SPEC 03 — Game sounds
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-29
 > **Objective:** Play a bounce sound when the ball launches or bounces, and a break sound when a block breaks.
