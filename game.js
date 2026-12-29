@@ -5,7 +5,7 @@ const INITIAL_LIVES = 3;
 const LIFE_ICON_SIZE = 16;
 const LIFE_ICON_GAP = 6;
 const BASE_BALL_SPEED = 360; // px/s, level 1
-const LEVEL_SPEED_FACTOR = 1.15; // multiplier applied per level
+const LEVEL_SPEED_FACTOR = 1.07; // multiplier applied per level
 const PADDLE_SPEED = 600; // px/s, keyboard only
 const MAX_BOUNCE_ANGLE = 60; // degrees from vertical
 const LAUNCH_ANGLE = 30; // degrees from vertical, to a random side
@@ -17,13 +17,22 @@ const GRID_X = 80;
 const GRID_Y = 80;
 const HUD_Y = 40;
 
+// Level select grid: 5 columns, 2 rows.
+const SELECT_COLUMNS = 5;
+const SELECT_CELL_SIZE = 96;
+const SELECT_CELL_GAP = 24;
+const SELECT_X = 112;
+const SELECT_Y = 240;
+
 // Keys from assets/spritesheet.js. Some do not match the art: cyan looks green,
 // green looks light blue, magenta looks purple and hotpink looks orange.
 const BLOCK_COLORS = {
   R: 'red', Y: 'yellow', C: 'cyan', G: 'green', M: 'magenta', H: 'hotpink',
 };
 
-// 10 columns per row. "." is an empty cell.
+const LEVEL_COUNT = 10;
+
+// 10 columns per row. "." is an empty cell. Later levels are built from these rows.
 const LEVELS = [
   // Level 1: full wall, 40 blocks
   [
@@ -51,23 +60,48 @@ const LEVELS = [
   ],
 ];
 
+// Rows of each random level, from level 4 to level 10.
+const RANDOM_LEVEL_ROWS = [5, 5, 6, 6, 7, 7, 8];
+
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
 const state = {
-  phase: 'ready', // 'ready' | 'playing' | 'clearing' | 'won' | 'gameover'
+  phase: 'select', // 'select' | 'ready' | 'playing' | 'clearing' | 'won' | 'gameover'
+  selectedIndex: 0, // highlighted level on the select screen
   levelIndex: 0,
   score: 0,
   lives: INITIAL_LIVES,
   paddle: { x: 319, y: 560, w: 162, h: 14 },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
-  blocks: buildBlocks(0), // { x, y, w, h, color }
+  blocks: [], // filled by startLevel: { x, y, w, h, color }
   explosions: [], // { x, y, w, h, color, elapsed }, elapsed in ms
 };
 
+function pickRandomIndex(list) {
+  return Math.floor(Math.random() * list.length);
+}
+
+// Rows are taken out of the pool, so a level never uses the same one twice.
+function buildRandomLayout(rowCount) {
+  const pool = LEVELS.flat();
+  const letters = Object.keys(BLOCK_COLORS);
+  const layout = [];
+  while (layout.length < rowCount) {
+    const [row] = pool.splice(pickRandomIndex(pool), 1);
+    layout.push(row.replace(/[^.]/g, letters[pickRandomIndex(letters)]));
+  }
+  return layout;
+}
+
+function getLayout(levelIndex) {
+  if (levelIndex < LEVELS.length) return LEVELS[levelIndex];
+  return buildRandomLayout(RANDOM_LEVEL_ROWS[levelIndex - LEVELS.length]);
+}
+
 function buildBlocks(levelIndex) {
   const blocks = [];
-  LEVELS[levelIndex].forEach((row, rowIndex) => {
+  getLayout(levelIndex).forEach((row, rowIndex) => {
     [...row].forEach((cell, columnIndex) => {
       if (cell === '.') return;
       blocks.push({
@@ -83,6 +117,11 @@ function buildBlocks(levelIndex) {
 }
 
 const keys = { ArrowLeft: false, ArrowRight: false };
+
+// How many levels each key moves the highlight on the select screen.
+const SELECT_MOVES = {
+  ArrowLeft: -1, ArrowRight: 1, ArrowUp: -SELECT_COLUMNS, ArrowDown: SELECT_COLUMNS,
+};
 
 function movePaddleTo(x) {
   const { paddle } = state;
@@ -112,16 +151,44 @@ function isGameFinished() {
   return state.phase === 'won' || state.phase === 'gameover';
 }
 
-function startNewGame() {
+function startNewGame(levelIndex) {
   state.score = 0;
   state.lives = INITIAL_LIVES;
-  startLevel(0);
+  startLevel(levelIndex);
 }
 
-// One click does one thing: the click that restarts the game does not launch the ball.
-function handleClick() {
-  if (isGameFinished()) {
-    startNewGame();
+function getSelectCell(levelIndex) {
+  const step = SELECT_CELL_SIZE + SELECT_CELL_GAP;
+  return {
+    x: SELECT_X + (levelIndex % SELECT_COLUMNS) * step,
+    y: SELECT_Y + Math.floor(levelIndex / SELECT_COLUMNS) * step,
+    w: SELECT_CELL_SIZE,
+    h: SELECT_CELL_SIZE,
+  };
+}
+
+// Returns the level whose cell contains the point, or -1 outside the cells.
+function findSelectCell(x, y) {
+  for (let i = 0; i < LEVEL_COUNT; i += 1) {
+    const cell = getSelectCell(i);
+    if (x >= cell.x && x < cell.x + cell.w && y >= cell.y && y < cell.y + cell.h) return i;
+  }
+  return -1;
+}
+
+// A move that would leave the grid is ignored.
+function moveSelection(offset) {
+  const levelIndex = state.selectedIndex + offset;
+  if (levelIndex >= 0 && levelIndex < LEVEL_COUNT) state.selectedIndex = levelIndex;
+}
+
+// One click does one thing: the click that chooses a level does not launch the ball.
+function handleClick(event) {
+  if (state.phase === 'select') {
+    const levelIndex = findSelectCell(event.offsetX, event.offsetY);
+    if (levelIndex !== -1) startNewGame(levelIndex);
+  } else if (isGameFinished()) {
+    startNewGame(0);
   } else if (state.phase === 'ready') {
     launchBall();
   }
@@ -213,7 +280,7 @@ function startLevel(levelIndex) {
 }
 
 function completeLevel() {
-  if (state.levelIndex === LEVELS.length - 1) {
+  if (state.levelIndex === LEVEL_COUNT - 1) {
     state.phase = 'won';
   } else {
     startLevel(state.levelIndex + 1);
@@ -290,6 +357,31 @@ function drawFinalScreen() {
   ctx.fillText('Press Enter or click to play again', centerX, centerY + 50);
 }
 
+function drawSelectScreen() {
+  const centerX = canvas.width / 2;
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '48px sans-serif';
+  ctx.fillText('Select a level', centerX, 150);
+  ctx.font = '20px sans-serif';
+  ctx.fillText('Use the arrow keys and Enter, or click a level', centerX, 510);
+
+  ctx.font = '36px sans-serif';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < LEVEL_COUNT; i += 1) {
+    const { x, y, w, h } = getSelectCell(i);
+    const isSelected = i === state.selectedIndex;
+    // The highlighted cell is filled, with dark text on it.
+    if (isSelected) ctx.fillRect(x, y, w, h);
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = isSelected ? '#000' : '#fff';
+    ctx.fillText(String(i + 1), x + w / 2, y + h / 2);
+    ctx.fillStyle = '#fff';
+  }
+}
+
 function drawExplosions() {
   for (const { x, y, w, h, color, elapsed } of state.explosions) {
     const frames = EXPLOSION_FRAMES[color];
@@ -301,6 +393,10 @@ function drawExplosions() {
 function draw() {
   const { paddle, ball, blocks } = state;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (state.phase === 'select') {
+    drawSelectScreen();
+    return;
+  }
   for (const block of blocks) {
     drawSprite(ctx, `block_${block.color}`, block.x, block.y, block.w, block.h);
   }
@@ -324,11 +420,20 @@ function frame(time) {
 window.addEventListener('keydown', (event) => {
   if (event.key === ' ') {
     event.preventDefault(); // Space would scroll the page in small windows.
-    if (state.phase === 'ready') launchBall();
+    if (event.repeat) return; // A held key must not act again on the next screen.
+    if (state.phase === 'select') startNewGame(state.selectedIndex);
+    else if (state.phase === 'ready') launchBall();
     return;
   }
   if (event.key === 'Enter') {
-    if (isGameFinished()) startNewGame();
+    if (event.repeat) return;
+    if (state.phase === 'select') startNewGame(state.selectedIndex);
+    else if (isGameFinished()) startNewGame(0);
+    return;
+  }
+  if (state.phase === 'select' && event.key in SELECT_MOVES) {
+    event.preventDefault();
+    moveSelection(SELECT_MOVES[event.key]);
     return;
   }
   if (!(event.key in keys)) return;
@@ -348,6 +453,10 @@ window.addEventListener('blur', () => {
 
 canvas.addEventListener('mousemove', (event) => {
   movePaddleTo(event.offsetX - state.paddle.w / 2);
+  if (state.phase === 'select') {
+    const levelIndex = findSelectCell(event.offsetX, event.offsetY);
+    if (levelIndex !== -1) state.selectedIndex = levelIndex;
+  }
 });
 
 canvas.addEventListener('click', handleClick);
