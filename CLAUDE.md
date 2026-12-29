@@ -6,11 +6,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A browser-playable Arkanoid (Breakout) clone in plain HTML, CSS and JavaScript with **zero dependencies**. The README (in Spanish) states this as the project goal.
 
-**Status: the game is not implemented yet.** Only the assets and a sprite helper exist; there is no `index.html`, game loop or stylesheet. Update this file once they are added.
+The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three levels, three lives, a score, and victory and game over screens. Sounds, explosion animations, pause, saved scores and touch controls are out of its scope.
 
 ## Commands
 
-There is no build, lint or test tooling, and no `package.json`.
+There is no build, lint or test tooling, and no `package.json`. To play, open `index.html` by double-click.
+
+## Game files
+
+- `index.html`: the fixed 800x600 canvas. It loads `assets/spritesheet.js` and then `game.js` with plain `<script>` tags. Do not switch to ES modules: browsers block them on `file://`.
+- `styles.css`: dark page with the canvas centered.
+- `game.js`: all the game logic.
+
+## Game logic (`game.js`)
+
+- `loadSpritesheet` starts a `requestAnimationFrame` loop. Each frame calls `update(dt)`, which changes `state`, and then `draw()`, which only reads it.
+- `state.phase` is `ready`, `playing`, `won` or `gameover`. Space launches the ball, Enter restarts from a final screen, and a click does either one depending on the phase.
+- Velocities are in px/s and `dt` is in seconds, limited to `MAX_FRAME_TIME` so a long frame cannot make the ball jump through blocks.
+- `x` and `y` are always the top-left corner of an object.
+- `sendBallUp(angle)` sets the ball velocity for both the launch and the paddle bounce. Ball speed depends only on the level.
+- At most one block breaks per frame. Two in the same frame would flip the velocity twice and cancel the bounce.
+- `LEVELS` holds the layouts as text, 10 columns per row. Letters map to colors in `BLOCK_COLORS` and `.` is an empty cell.
 
 ## Sprite helper (`assets/spritesheet.js`)
 

@@ -1,6 +1,6 @@
 # SPEC 01 — Playable Arkanoid MVP
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** None
 > **Date:** 2026-12-29
 > **Objective:** Build a browser-playable Arkanoid with three levels, three lives, a basic score, and simple victory and game over screens.
@@ -153,6 +153,7 @@ Confirmed by the user:
 - **No:** ES modules. Browsers block them when the page is opened from `file://`.
 - **Yes:** a fixed 800x600 canvas. **No:** responsive scaling.
 - **Yes:** on-screen text and spec in English, although the README is in Spanish.
+- **Yes:** the ball launches 30 degrees from vertical, to a random side.
 - **No:** sounds and explosions, even though the assets exist. The user asked for only simple end screens and a basic score.
 
 Proposed in this spec, to be checked when reviewing it:
