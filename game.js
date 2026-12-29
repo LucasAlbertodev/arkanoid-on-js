@@ -2,6 +2,8 @@
 
 const BLOCK_POINTS = 10;
 const INITIAL_LIVES = 3;
+const LIFE_ICON_SIZE = 16;
+const LIFE_ICON_GAP = 6;
 const BASE_BALL_SPEED = 360; // px/s, level 1
 const LEVEL_SPEED_FACTOR = 1.15; // multiplier applied per level
 const PADDLE_SPEED = 600; // px/s, keyboard only
@@ -243,8 +245,18 @@ function drawHud() {
   ctx.fillText(`Score: ${state.score}`, GRID_X, HUD_Y);
   ctx.textAlign = 'center';
   ctx.fillText(`Level: ${state.levelIndex + 1}`, canvas.width / 2, HUD_Y);
+  drawLives();
+}
+
+function drawLives() {
+  const step = LIFE_ICON_SIZE + LIFE_ICON_GAP;
+  // Space is reserved for every initial life so the label stays still as lives are lost.
+  const iconsX = canvas.width - GRID_X - INITIAL_LIVES * step + LIFE_ICON_GAP;
   ctx.textAlign = 'right';
-  ctx.fillText(`Lives: ${state.lives}`, canvas.width - GRID_X, HUD_Y);
+  ctx.fillText('Lives:', iconsX - LIFE_ICON_GAP, HUD_Y);
+  for (let i = 0; i < state.lives; i += 1) {
+    drawSprite(ctx, 'ball', iconsX + i * step, HUD_Y - LIFE_ICON_SIZE / 2, LIFE_ICON_SIZE, LIFE_ICON_SIZE);
+  }
 }
 
 function drawFinalScreen() {
