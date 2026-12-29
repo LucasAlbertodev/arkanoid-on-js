@@ -58,20 +58,21 @@ Events:
 
 ## Acceptance criteria
 
-- [ ] Opening `index.html` by double-click starts the game with no errors in the console.
-- [ ] Launching the ball with Space plays the bounce sound once.
-- [ ] Launching the ball with a click plays the bounce sound once.
-- [ ] The ball plays the bounce sound once when it hits the left, right or top wall.
-- [ ] A corner hit on two walls in the same frame plays the bounce sound once.
-- [ ] The ball plays the bounce sound once when it hits the paddle.
-- [ ] Breaking a block plays the bounce sound and the break sound at the same time, once each.
-- [ ] Two hits less than 500 ms apart are both heard, and the first sound is not cut off.
-- [ ] The sounds of the last block of a level play to the end while the next level or the victory screen appears.
-- [ ] Losing the ball plays no sound.
-- [ ] The click or Enter that restarts the game plays no sound.
-- [ ] No sound plays before the first launch.
-- [ ] With both sound files renamed, the game can still be played from level 1 to a final screen.
-- [ ] Clearing level 3 still gives a final score of 1180.
+- [X] Opening `index.html` by double-click starts the game with no errors in the console.
+- [X] Launching the ball with Space plays the bounce sound once.
+- [x] Launching the ball with a click plays the bounce sound once.
+- [X] The ball plays the bounce sound once when it hits the left, right or top wall.
+- [x] A corner hit on two walls in the same frame plays the bounce sound once.
+- [x] The ball plays the bounce sound once when it hits the paddle.
+- [x] Breaking a block plays the bounce sound and the break sound at the same time, once each.
+- [x] Two hits less than 500 ms apart are both heard, and the first sound is not cut off.
+- [x] The sounds of the last block of a level play to the end while the next level or the victory screen appears.
+- [x] Losing the ball plays no sound.
+- [x] The click or Enter that restarts the game plays no sound.
+- [x] No sound plays before the first launch.
+- [x] With both sound files renamed, the game can still be played from level 1 to a final screen.
+- [x] Clearing level 3 still gives a final score of 1180.
+  - Replaced by SPEC 04: level 3 now leads to level 4, and the final score is no longer fixed.
 
 ## Decisions
 
