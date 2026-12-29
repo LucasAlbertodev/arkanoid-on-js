@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A browser-playable Arkanoid (Breakout) clone in plain HTML, CSS and JavaScript with **zero dependencies**. The README (in Spanish) states this as the project goal.
 
-The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three levels, three lives, a score, and victory and game over screens. `specs/02-block-explosions.md` adds an explosion animation when a block breaks. Sounds, pause, saved scores and touch controls are not implemented.
+The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three lives, a score, and victory and game over screens. `specs/02-block-explosions.md` adds an explosion animation when a block breaks. `specs/04-ten-levels.md` extends the game from three to ten levels and adds a level select screen; where it differs from SPEC 01, it wins. Sounds, pause, saved scores and touch controls are not implemented.
 
 ## Commands
 
@@ -21,14 +21,18 @@ There is no build, lint or test tooling, and no `package.json`. To play, open `i
 ## Game logic (`game.js`)
 
 - `loadSpritesheet` starts a `requestAnimationFrame` loop. Each frame calls `update(dt)`, which changes `state`, and then `draw()`, which only reads it.
-- `state.phase` is `ready`, `playing`, `clearing`, `won` or `gameover`. Space launches the ball, Enter restarts from a final screen, and a click does either one depending on the phase.
+- `state.phase` is `select`, `ready`, `playing`, `clearing`, `won` or `gameover`. The game opens in `select`.
+- In `select`, the arrow keys or the mouse move the highlight (`state.selectedIndex`), and Enter, Space or a click on a cell starts a new game on that level. In `ready`, Space or a click launches the ball. On a final screen, Enter or a click goes back to `select`, with the level where the game ended highlighted.
+- Enter and Space ignore `event.repeat`. Without that, holding the key would also act on the next screen.
+- `getSelectCell` is the only source of the cell positions on the select screen. Drawing and mouse detection both use it.
 - Velocities are in px/s and `dt` is in seconds, limited to `MAX_FRAME_TIME` so a long frame cannot make the ball jump through blocks.
 - `x` and `y` are always the top-left corner of an object.
 - `sendBallUp(angle)` sets the ball velocity for both the launch and the paddle bounce. Ball speed depends only on the level.
 - At most one block breaks per frame. Two in the same frame would flip the velocity twice and cancel the bounce.
 - A broken block leaves `state.blocks` at once and a copy goes to `state.explosions`, which is only visual: it never affects collisions or score. Explosions advance in every phase, and `elapsed` is in milliseconds, unlike `dt`.
 - `clearing` starts when the last block of a level breaks. The ball is frozen, the paddle still moves, and `completeLevel` runs once `state.explosions` is empty.
-- `LEVELS` holds the layouts as text, 10 columns per row. Letters map to colors in `BLOCK_COLORS` and `.` is an empty cell.
+- `LEVELS` holds the layouts of levels 1 to 3 as text, 10 columns per row. Letters map to colors in `BLOCK_COLORS` and `.` is an empty cell.
+- `LEVEL_COUNT` is the number of levels, not `LEVELS.length`. Levels 4 to 10 get a new random layout each time they start: rows picked from `LEVELS` without repeating, each with one random color. `RANDOM_LEVEL_ROWS` sets how many rows. Editing `LEVELS` therefore also changes the random levels.
 
 ## Sprite helper (`assets/spritesheet.js`)
 
