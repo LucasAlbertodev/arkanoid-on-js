@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A browser-playable Arkanoid (Breakout) clone in plain HTML, CSS and JavaScript with **zero dependencies**. The README (in Spanish) states this as the project goal.
 
-The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three levels, three lives, a score, and victory and game over screens. Sounds, explosion animations, pause, saved scores and touch controls are out of its scope.
+The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three levels, three lives, a score, and victory and game over screens. `specs/02-block-explosions.md` adds an explosion animation when a block breaks. Sounds, pause, saved scores and touch controls are not implemented.
 
 ## Commands
 
@@ -21,11 +21,13 @@ There is no build, lint or test tooling, and no `package.json`. To play, open `i
 ## Game logic (`game.js`)
 
 - `loadSpritesheet` starts a `requestAnimationFrame` loop. Each frame calls `update(dt)`, which changes `state`, and then `draw()`, which only reads it.
-- `state.phase` is `ready`, `playing`, `won` or `gameover`. Space launches the ball, Enter restarts from a final screen, and a click does either one depending on the phase.
+- `state.phase` is `ready`, `playing`, `clearing`, `won` or `gameover`. Space launches the ball, Enter restarts from a final screen, and a click does either one depending on the phase.
 - Velocities are in px/s and `dt` is in seconds, limited to `MAX_FRAME_TIME` so a long frame cannot make the ball jump through blocks.
 - `x` and `y` are always the top-left corner of an object.
 - `sendBallUp(angle)` sets the ball velocity for both the launch and the paddle bounce. Ball speed depends only on the level.
 - At most one block breaks per frame. Two in the same frame would flip the velocity twice and cancel the bounce.
+- A broken block leaves `state.blocks` at once and a copy goes to `state.explosions`, which is only visual: it never affects collisions or score. Explosions advance in every phase, and `elapsed` is in milliseconds, unlike `dt`.
+- `clearing` starts when the last block of a level breaks. The ball is frozen, the paddle still moves, and `completeLevel` runs once `state.explosions` is empty.
 - `LEVELS` holds the layouts as text, 10 columns per row. Letters map to colors in `BLOCK_COLORS` and `.` is an empty cell.
 
 ## Sprite helper (`assets/spritesheet.js`)
@@ -34,7 +36,7 @@ This is a classic script, not an ES module: it has no exports and declares its A
 
 - `loadSpritesheet(cb)`: loads the PNG once and runs `cb` when it is ready. The image path is `assets/spritesheet-breakout.png`, relative to the HTML page, so the page must live in the repository root. On a load error it only logs to the console; `cb` never runs.
 - `drawSprite(ctx, name, x, y, w, h)`: `name` is `paddle`, `ball` or `block_<color>` (e.g. `block_red`). Unknown names, or calls made before loading finishes, silently draw nothing.
-- `drawFrame(ctx, frame, x, y, w, h)`: draws a raw frame, used for `EXPLOSION_FRAMES[color]` (4 frames per color). `EXPLOSION_DURATION` is 150; its unit is not documented in the code (presumably milliseconds).
+- `drawFrame(ctx, frame, x, y, w, h)`: draws a raw frame, used for `EXPLOSION_FRAMES[color]` (4 frames per color). `EXPLOSION_DURATION` is 150: the total time of the 4 frames, in milliseconds.
 
 Color keys do not all match what is on the sheet:
 

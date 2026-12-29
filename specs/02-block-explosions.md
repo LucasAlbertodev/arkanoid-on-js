@@ -1,6 +1,6 @@
 # SPEC 02 — Block explosion animation
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-29
 > **Objective:** Play a 4-frame explosion in the block's color every time a block breaks.
