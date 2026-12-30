@@ -172,7 +172,8 @@ Not implemented:
 ## Credits
 
 - Sprite image: "Made by Petraheim - Credits Appreciated".
+- Sounds: made with [ElevenLabs](https://elevenlabs.io).
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The sprite image and the sounds in `assets/` are not covered by it: they belong to their respective authors.
+The code is released under the [MIT License](LICENSE). The sprite image and the sounds in `assets/` are not covered by it: the image belongs to its author, and the sounds are subject to the ElevenLabs terms.
