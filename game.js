@@ -77,7 +77,7 @@ const state = {
   levelIndex: 0,
   score: 0,
   lives: INITIAL_LIVES,
-  paddle: { x: 319, y: 560, w: 162, h: 14 },
+  paddle: { x: 360, y: 560, w: 81, h: 14 },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
   blocks: [], // filled by startLevel: { x, y, w, h, color }
   explosions: [], // { x, y, w, h, color, elapsed }, elapsed in ms
