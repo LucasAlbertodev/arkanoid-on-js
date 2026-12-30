@@ -6,6 +6,9 @@ const LIFE_ICON_SIZE = 16;
 const LIFE_ICON_GAP = 6;
 const BASE_BALL_SPEED = 360; // px/s, level 1
 const LEVEL_SPEED_FACTOR = 1.07; // multiplier applied per level
+const PADDLE_WIDTH = 81; // half of the native sprite width
+const PADDLE_HEIGHT = 14;
+const PADDLE_Y = 560;
 const PADDLE_SPEED = 600; // px/s, keyboard only
 const MAX_BOUNCE_ANGLE = 60; // degrees from vertical
 const LAUNCH_ANGLE = 30; // degrees from vertical, to a random side
@@ -77,7 +80,12 @@ const state = {
   levelIndex: 0,
   score: 0,
   lives: INITIAL_LIVES,
-  paddle: { x: 360, y: 560, w: 81, h: 14 },
+  paddle: {
+    x: (canvas.width - PADDLE_WIDTH) / 2,
+    y: PADDLE_Y,
+    w: PADDLE_WIDTH,
+    h: PADDLE_HEIGHT,
+  },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
   blocks: [], // filled by startLevel: { x, y, w, h, color }
   explosions: [], // { x, y, w, h, color, elapsed }, elapsed in ms
