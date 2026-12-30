@@ -1,5 +1,7 @@
 # Arkanoid
 
+**Español** | [English](README.en.md)
+
 Clon de Arkanoid (Breakout) para el navegador, hecho con HTML, CSS y JavaScript puros, **sin dependencias**. No requiere instalación: se abre un archivo y se juega.
 
 - Diez niveles con velocidad creciente. Los niveles del 4 al 10 cambian en cada partida.
@@ -142,7 +144,7 @@ Si dos especificaciones se contradicen, prevalece la más reciente.
 2. Si es una función nueva, escriba antes su especificación en `specs/` con el número siguiente y la estructura de las existentes.
 3. Edite el código y recargue `index.html` para probarlo. No hay compilación.
 4. Verifique el cambio con la lista de abajo.
-5. Actualice `CLAUDE.md` y este README si cambia el comportamiento.
+5. Actualice `CLAUDE.md` y ambos README (español e inglés) si cambia el comportamiento.
 6. Use mensajes de [Conventional Commits](https://www.conventionalcommits.org/es/), como `feat: add pause`, y abra un pull request.
 
 ### Verificación

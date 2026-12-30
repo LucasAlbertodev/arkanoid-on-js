@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A browser-playable Arkanoid (Breakout) clone in plain HTML, CSS and JavaScript with **zero dependencies**. The README (in Spanish) states this as the project goal.
+A browser-playable Arkanoid (Breakout) clone in plain HTML, CSS and JavaScript with **zero dependencies**. The README states this as the project goal. It exists in Spanish (`README.md`) and English (`README.en.md`): keep both in step.
 
 The playable MVP is implemented as described in `specs/01-playable-mvp.md`: three lives, a score, and victory and game over screens. `specs/02-block-explosions.md` adds an explosion animation when a block breaks. `specs/04-ten-levels.md` extends the game from three to ten levels and adds a level select screen; where it differs from SPEC 01, it wins. `specs/03-game-sounds.md` adds bounce and break sounds. Pause, saved scores and touch controls are not implemented.
 
