@@ -18,6 +18,7 @@ An Arkanoid (Breakout) clone for the browser, built with plain HTML, CSS and Jav
 5. [Development process](#development-process)
 6. [Status and limitations](#status-and-limitations)
 7. [Credits](#credits)
+8. [License](#license)
 
 ## Installation
 
@@ -172,4 +173,6 @@ Not implemented:
 
 - Sprite image: "Made by Petraheim - Credits Appreciated".
 
-The repository does not include a license file yet.
+## License
+
+The code is released under the [MIT License](LICENSE). The sprite image and the sounds in `assets/` are not covered by it: they belong to their respective authors.

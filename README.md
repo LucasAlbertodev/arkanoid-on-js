@@ -18,6 +18,7 @@ Clon de Arkanoid (Breakout) para el navegador, hecho con HTML, CSS y JavaScript 
 5. [Proceso de desarrollo](#proceso-de-desarrollo)
 6. [Estado y limitaciones](#estado-y-limitaciones)
 7. [Créditos](#créditos)
+8. [Licencia](#licencia)
 
 ## Instalación
 
@@ -174,4 +175,6 @@ No están implementados:
 
 - Imagen de sprites: «Made by Petraheim - Credits Appreciated».
 
-El repositorio no incluye todavía un archivo de licencia.
+## Licencia
+
+El código se distribuye bajo la [licencia MIT](LICENSE). La imagen de sprites y los sonidos de `assets/` no están cubiertos por ella: pertenecen a sus respectivos autores.
