@@ -41,6 +41,9 @@ const BLOCK_POINTS = 10;
 const INITIAL_LIVES = 3;
 const BASE_BALL_SPEED = 360; // px/s, level 1
 const LEVEL_SPEED_FACTOR = 1.15; // multiplier applied per level
+const PADDLE_WIDTH = 81; // half of the native sprite width
+const PADDLE_HEIGHT = 14;
+const PADDLE_Y = 560;
 const PADDLE_SPEED = 600; // px/s, keyboard only
 const MAX_BOUNCE_ANGLE = 60; // degrees from vertical
 
@@ -81,7 +84,12 @@ const state = {
   levelIndex: 0,
   score: 0,
   lives: INITIAL_LIVES,
-  paddle: { x: 319, y: 560, w: 162, h: 14 },
+  paddle: {
+    x: (canvas.width - PADDLE_WIDTH) / 2,
+    y: PADDLE_Y,
+    w: PADDLE_WIDTH,
+    h: PADDLE_HEIGHT,
+  },
   ball: { x: 392, y: 544, w: 16, h: 16, vx: 0, vy: 0 },
   blocks: [/* { x, y, w: 64, h: 32, color } */],
 };
@@ -93,7 +101,7 @@ Conventions:
 - Velocities are in pixels per second. Movement is multiplied by the elapsed time of the frame.
 - Ball speed is `BASE_BALL_SPEED * LEVEL_SPEED_FACTOR ** levelIndex`. It stays constant within a level.
 - Blocks are drawn at 64x32, twice their sprite size. The grid starts at x = 80, y = 80.
-- The paddle and the ball are drawn at their native sprite size.
+- The ball is drawn at its native sprite size. The paddle is drawn at 81x14, half of its native width.
 - Colors use the keys from `assets/spritesheet.js`. Some names do not match the art: `cyan` looks green, `green` looks light blue, `magenta` looks purple and `hotpink` looks orange.
 
 Phases:

@@ -27,7 +27,7 @@ There is no build, lint or test tooling, and no `package.json`. To play, open `i
 - `getSelectCell` is the only source of the cell positions on the select screen. Drawing and mouse detection both use it.
 - Velocities are in px/s and `dt` is in seconds, limited to `MAX_FRAME_TIME` so a long frame cannot make the ball jump through blocks.
 - `x` and `y` are always the top-left corner of an object.
-- `PADDLE_WIDTH` is 81, half of the 162 px sprite, so the paddle is drawn squeezed horizontally. This replaces the native paddle size in SPEC 01. Movement limits, ball placement and the bounce angle all read `state.paddle.w`, so changing the constant is enough to resize it.
+- `PADDLE_WIDTH` is 81, half of the 162 px sprite, so the paddle is drawn squeezed horizontally. Movement limits, ball placement and the bounce angle all read `state.paddle.w`, so changing the constant is enough to resize it.
 - `sendBallUp(angle)` sets the ball velocity for both the launch and the paddle bounce. Ball speed depends only on the level.
 - At most one block breaks per frame. Two in the same frame would flip the velocity twice and cancel the bounce.
 - A broken block leaves `state.blocks` at once and a copy goes to `state.explosions`, which is only visual: it never affects collisions or score. Explosions advance in every phase, and `elapsed` is in milliseconds, unlike `dt`.
