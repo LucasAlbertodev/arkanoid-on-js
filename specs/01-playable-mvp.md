@@ -130,6 +130,7 @@ Phases:
 ## Acceptance criteria
 
 - [ ] Opening `index.html` by double-click starts the game with no errors in the console.
+  - Replaced by SPEC 04: the page now opens on the level select screen.
 - [ ] The project has no dependencies and makes no network requests to other sites.
 - [ ] The left and right arrow keys move the paddle.
 - [ ] Moving the mouse over the canvas moves the paddle.
@@ -140,14 +141,19 @@ Phases:
 - [ ] A hit on the left half of the paddle sends the ball left, and a hit on the right half sends it right.
 - [ ] Each block disappears after one hit and adds exactly 10 points.
 - [ ] A new game starts with 0 points, 3 lives and level 1.
+  - Replaced by SPEC 04: a new game starts on the chosen level, still with 0 points and 3 lives.
 - [ ] Dropping the ball with lives left subtracts exactly one life and puts the ball back on the paddle.
 - [ ] Dropping the ball keeps the score and the blocks already broken.
 - [ ] Clearing level 1 or level 2 loads the next level and keeps score and lives.
 - [ ] Ball speed is 360 px/s on level 1, 414 px/s on level 2 and about 476 px/s on level 3.
+  - Replaced by SPEC 04: speed grows 7% per level, so levels 2 and 3 run at about 385 and 412 px/s.
 - [ ] Clearing level 3 shows the victory screen with a final score of 1180.
+  - Replaced by SPEC 04: level 3 now leads to level 4, level 10 shows the victory screen, and the final score is no longer fixed.
 - [ ] Losing the third life shows the game over screen with the final score.
 - [ ] Enter and click on either final screen both start a new game.
+  - Replaced by SPEC 04: both now open level select.
 - [ ] The click that restarts the game does not also launch the ball.
+  - Replaced by SPEC 04: the click that leaves a final screen opens level select and does not also choose a level.
 - [ ] All on-screen text is in English.
 
 ## Decisions
